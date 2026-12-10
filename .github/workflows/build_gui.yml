@@ -1,0 +1,35 @@
+name: Build Unity GFX Menu
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Mono Compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mono-devel
+      - name: Compile GfxMenu.dll
+        run: |
+          mcs -target:library -r:UnityEngine.dll GfxMenu.cs -out:GfxMenu.dll
+      - name: Setup Injector
+        run: |
+          dotnet new console -n InjApp --force
+          cd InjApp
+          dotnet add package Mono.Cecil
+          cp ../Injector.cs Program.cs
+          cp ../Assembly-CSharp.dll .
+          cp ../UnityEngine.dll .
+          cp ../GfxMenu.dll .
+          dotnet run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dll-gui-mod
+          path: |
+            InjApp/Assembly-CSharp_new.dll
+            InjApp/GfxMenu.dll
