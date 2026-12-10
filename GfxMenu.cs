@@ -11,7 +11,7 @@ public class GfxMenu : MonoBehaviour
     private int nativeH;
     private float resScale = 1.0f;
     private int aaIndex = 2;
-    private int shadowQual = 2;
+    private int qualLevel = 0;
     private float shadowDist = 80f;
     private float deltaTime = 0.0f;
 
@@ -28,6 +28,7 @@ public class GfxMenu : MonoBehaviour
     {
         nativeW = Screen.width;
         nativeH = Screen.height;
+        qualLevel = QualitySettings.GetQualityLevel();
         shadowDist = QualitySettings.shadowDistance;
     }
 
@@ -82,13 +83,16 @@ public class GfxMenu : MonoBehaviour
 
         GUILayout.Space(12);
 
-        string[] sNames = new string[] { "Mati", "Hard", "Soft & Hard" };
-        GUILayout.Label("Bayangan: " + sNames[shadowQual]);
-        int newShadow = Mathf.RoundToInt(GUILayout.HorizontalSlider(shadowQual, 0, 2));
-        if (newShadow != shadowQual)
+        string[] qNames = QualitySettings.names;
+        int maxQ = Mathf.Max(0, qNames.Length - 1);
+        string curName = (qualLevel < qNames.Length) ? qNames[qualLevel] : qualLevel.ToString();
+        GUILayout.Label("Profil Grafis: " + curName);
+        int newQual = Mathf.RoundToInt(GUILayout.HorizontalSlider(qualLevel, 0, maxQ));
+        if (newQual != qualLevel)
         {
-            shadowQual = newShadow;
-            QualitySettings.shadows = (ShadowQuality)shadowQual;
+            qualLevel = newQual;
+            QualitySettings.SetQualityLevel(qualLevel, true);
+            QualitySettings.antiAliasing = aaVals[aaIndex];
         }
 
         GUILayout.Space(12);
